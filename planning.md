@@ -93,32 +93,33 @@ lambda-02/
 
 ## 4. Tareas (SDD Tasks)
 
-### [ ] **FASE 1: Lambda Function**
-  - [ ] Crear `lambda/main.py` con una función simple (ej: `lambda_handler` que responda `{ "message": "Hello from Lambda!" }`)
-  - [ ] Crear `lambda/requirements.txt` (vacío o con dependencias si aplica)
-  - [ ] Probar localmente con `python -m pytest test/test_lambda.py`
+### [x] **FASE 1: Lambda Function** ✅
+  - [x] Crear `lambda/main.py` con `lambda_handler`
+  - [x] Crear `lambda/requirements.txt`
+  - [x] Test `test/test_lambda.py` creado y pasando
 
-### [ ] **FASE 2: Terraform**
-  - [ ] Crear `terraform/main.tf` con:
-    - Provider AWS
-    - IAM Role + Policy Attachment para ejecución de Lambda
-    - Lambda function (zip desde `lambda/`)
-    - CloudWatch Log Group
-  - [ ] Crear `terraform/variables.tf` (region, project_name, etc.)
-  - [ ] Crear `terraform/outputs.tf` (lambda_arn, lambda_name)
-  - [ ] Ejecutar `terraform init` y `terraform plan` localmente para validar
+### [x] **FASE 2: Terraform** ✅
+  - [x] `terraform/main.tf` con provider, IAM roles, Lambda, CloudWatch, OIDC
+  - [x] `terraform/variables.tf` (region, project_name, github_repo)
+  - [x] `terraform/outputs.tf` (lambda_arn, lambda_name, github_actions_role_arn)
+  - [x] `terraform init` + `terraform apply` local ejecutados (recursos en AWS existentes)
 
-### [ ] **FASE 3: GitHub Actions**
-  - [ ] Crear `.github/workflows/deploy.yml` con jobs:
-    - **test**: Instalar Python, ejecutar tests
-    - **terraform-plan**: Terraform init + validate + plan (solo PRs)
-    - **deploy**: Terraform init + apply (solo push a main)
-  - [ ] *No requiere configuración manual* — el `terraform apply` local crea todo el setup OIDC
-  - [ ] Agregar `github_actions_role_arn` del output de terraform como secret `AWS_ROLE_ARN` en GitHub
+### [x] **FASE 2.5: Remote State (S3 Backend)** ✅
+  - [x] Crear bucket S3: `lambda-02-tfstate-fdd69959`
+  - [x] Crear tabla DynamoDB: `lambda-02-tfstate-lock`
+  - [x] Agregar `backend "s3"` en `terraform/main.tf` con `use_lockfile`
+  - [x] Migrar estado local a remoto con `terraform init -migrate-state`
+  - [x] Permisos `s3:*` + `dynamodb:*` agregados al rol de GitHub Actions
+
+### [ ] **FASE 3: GitHub Actions** 🔶
+  - [x] `.github/workflows/deploy.yml` creado (jobs: test, terraform-plan, deploy)
+  - [ ] Configurar secret `AWS_ROLE_ARN` en GitHub
+  - [ ] Hacer push a `master` para probar el pipeline completo
+  - [ ] *Nota: el workflow usa `master`, coincide con la rama local*
 
 ### [ ] **FASE 4: Despliegue y prueba**
-  - [ ] Hacer push a `main`
-  - [ ] Verificar que GitHub Actions se ejecuta correctamente
+  - [ ] Hacer push a `master` en GitHub
+  - [ ] Verificar que GitHub Actions corre y usa el estado de S3
   - [ ] Invocar la Lambda desde consola AWS o AWS CLI
   - [ ] Verificar logs en CloudWatch
 

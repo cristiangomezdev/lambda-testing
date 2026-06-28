@@ -1,4 +1,12 @@
 terraform {
+  backend "s3" {
+    bucket       = "lambda-02-tfstate-10b8e45b"
+    key          = "terraform.tfstate"
+    region       = "sa-east-1"
+    use_lockfile = true
+    encrypt      = true
+  }
+
   required_providers {
     aws = {
       source  = "hashicorp/aws"
@@ -11,6 +19,10 @@ terraform {
     tls = {
       source  = "hashicorp/tls"
       version = "~> 4.0"
+    }
+    random = {
+      source  = "hashicorp/random"
+      version = "~> 3.0"
     }
   }
 }
@@ -65,6 +77,37 @@ resource "aws_cloudwatch_log_group" "hello" {
 }
 
 # ──────────────────────────────────────────────
+# Remote State Backend (S3 + DynamoDB)
+# ──────────────────────────────────────────────
+
+resource "random_id" "suffix" {
+  byte_length = 4
+}
+
+resource "aws_s3_bucket" "tfstate" {
+  bucket        = "${var.project_name}-tfstate-${random_id.suffix.hex}"
+  force_destroy = true
+}
+
+resource "aws_s3_bucket_versioning" "tfstate" {
+  bucket = aws_s3_bucket.tfstate.id
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+
+resource "aws_dynamodb_table" "tfstate_lock" {
+  name         = "${var.project_name}-tfstate-lock"
+  billing_mode = "PAY_PER_REQUEST"
+  hash_key     = "LockID"
+
+  attribute {
+    name = "LockID"
+    type = "S"
+  }
+}
+
+# ──────────────────────────────────────────────
 # OIDC — GitHub Actions → AWS (sin access keys)
 # ──────────────────────────────────────────────
 
@@ -115,7 +158,9 @@ resource "aws_iam_role_policy" "github_actions" {
         Action = [
           "iam:*",
           "lambda:*",
-          "logs:*"
+          "logs:*",
+          "s3:*",
+          "dynamodb:*"
         ]
         Resource = "*"
       }
