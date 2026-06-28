@@ -1,10 +1,10 @@
 terraform {
   backend "s3" {
-    bucket       = "lambda-02-tfstate-10b8e45b"
-    key          = "terraform.tfstate"
-    region       = "sa-east-1"
-    use_lockfile = true
-    encrypt      = true
+    bucket         = "lambda-02-tfstate-10b8e45b"
+    key            = "terraform.tfstate"
+    region         = "sa-east-1"
+    dynamodb_table = "lambda-02-tfstate-lock"
+    encrypt        = true
   }
 
   required_providers {
