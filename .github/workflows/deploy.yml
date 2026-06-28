@@ -81,5 +81,8 @@ jobs:
       - run: terraform validate
         working-directory: terraform
 
+      - run: terraform plan -var="region=${{ env.AWS_REGION }}" -var="github_repo=${{ github.repository }}"
+        working-directory: terraform
+
       - run: terraform apply -auto-approve -var="region=${{ env.AWS_REGION }}" -var="github_repo=${{ github.repository }}"
         working-directory: terraform
